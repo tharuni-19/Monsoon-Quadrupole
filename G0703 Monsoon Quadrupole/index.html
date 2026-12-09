@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0703: Monsoon Quadrupole</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top Sports Broadcast / Sluice Telemetry HUD -->
+    <header id="hud-top">
+      <div class="hud-group hud-brand">
+        <div class="badge-code">G0703</div>
+        <div class="title-stack">
+          <h1>MONSOON QUADRUPOLE</h1>
+          <div id="hud-level-subtitle" class="subtitle">Level 1: Calm Terrace Starter</div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-stats">
+        <div class="stat-pill" title="Focused ions captured vs target quota">
+          <span class="stat-label">IONS FOCUSED</span>
+          <span id="hud-ions" class="stat-value cyan">0 / 8</span>
+        </div>
+        <div class="stat-pill" title="Channel stability (losses remaining)">
+          <span class="stat-label">STABILITY</span>
+          <div id="hud-hearts" class="hearts-row"></div>
+        </div>
+        <div class="stat-pill tide-pill" title="10-second monsoon tide cycle">
+          <div class="tide-header">
+            <span class="stat-label">MONSOON TIDE</span>
+            <span id="hud-tide-text" class="tide-timer">7.5s</span>
+          </div>
+          <div class="tide-bar-bg">
+            <div id="hud-tide-fill" class="tide-bar-fill"></div>
+          </div>
+        </div>
+        <div class="stat-pill" title="Current score & focus resonance streak">
+          <span class="stat-label">SCORE</span>
+          <span id="hud-score" class="stat-value gold">0</span>
+          <span id="hud-combo" class="combo-tag">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-levels" class="hud-btn" title="Choose Level (1-10)">Levels (1-10)</button>
+        <button id="btn-restart" class="hud-btn" title="Instant Restart (R)">↻ Restart</button>
+        <button id="btn-pause" class="hud-btn" title="Pause (P)">⏸</button>
+        <button id="btn-mute" class="hud-btn" title="Toggle Sound (M)">🔊</button>
+      </div>
+    </header>
+
+    <!-- Single-Screen 2D Canvas Stage -->
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- Floating Bottom Control Bar -->
+      <div id="hud-bottom">
+        <div class="control-chips">
+          <span class="chip"><kbd>SPACE</kbd> / <kbd>Right-Click</kbd> Alternate Dry Poles</span>
+          <span class="chip"><kbd>1</kbd>–<kbd>4</kbd> or <kbd>Click</kbd> Toggle Lever</span>
+          <span id="chip-diverter" class="chip hidden"><kbd>F</kbd> Toggle Spillway / Splitter</span>
+          <span class="chip"><kbd>R</kbd> Instant Restart</span>
+        </div>
+        <div id="hud-tip" class="live-tip">Alternate between X-Pinch (Cyan) and Z-Pinch (Amber) to focus ions!</div>
+      </div>
+
+      <!-- Title / Start Overlay -->
+      <div id="overlay-start" class="overlay">
+        <div class="modal-card wide">
+          <div class="modal-eyebrow">ALTERNATE-DRIVEN PADDY SLUICE SPORTS • 10 LEVELS</div>
+          <h2>G0703: Monsoon Quadrupole</h2>
+          <p class="modal-desc">
+            Focus drifting ions through winding terrace-sluice tubes by alternating four-pole fields
+            between <strong>X-Pinch (Cyan)</strong> and <strong>Z-Pinch (Amber)</strong>.
+            Every <strong>10 seconds</strong>, rising monsoon waters submerge lower control levers—pre-align them
+            before the surge and dodge overflowing monsoon runoff!
+          </p>
+          <div class="mechanics-grid">
+            <div class="mech-item">
+              <div class="mech-icon cyan-glow">⟷</div>
+              <div>
+                <strong>Alternate 4-Pole Fields</strong>
+                <p>One polarity pinches laterally but spreads depth; alternating stabilizes both axes.</p>
+              </div>
+            </div>
+            <div class="mech-item">
+              <div class="mech-icon amber-glow">🌊</div>
+              <div>
+                <strong>10s Monsoon Surge</strong>
+                <p>Rising floodwater locks lower levers underwater. Watch the tide bar and pre-set gates!</p>
+              </div>
+            </div>
+            <div class="mech-item">
+              <div class="mech-icon emerald-glow">⚡</div>
+              <div>
+                <strong>Runoff &amp; Split Lanes</strong>
+                <p>Dodge muddy monsoon runoff waves and guide ions cleanly into single or dual collectors.</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-play-start" class="primary-btn">Start Level 1</button>
+            <button id="btn-open-levels-start" class="secondary-btn">Select Level (1–10)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Win / Lose / Pause Overlay -->
+      <div id="overlay-state" class="overlay hidden">
+        <div class="modal-card">
+          <div id="state-eyebrow" class="modal-eyebrow">STAGE COMPLETE</div>
+          <h2 id="state-title">Sluice Stabilized!</h2>
+          <p id="state-desc" class="modal-desc"></p>
+          <div id="state-metrics" class="metrics-row"></div>
+          <div class="modal-actions">
+            <button id="btn-state-primary" class="primary-btn">Next Level</button>
+            <button id="btn-state-retry" class="secondary-btn">Instant Retry (R)</button>
+            <button id="btn-state-levels" class="secondary-btn">All 10 Levels</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Level Selector Overlay -->
+      <div id="overlay-levels" class="overlay hidden">
+        <div class="modal-card wide">
+          <div class="modal-eyebrow">TERRACE CIRCUIT</div>
+          <h2>Select Level (1 – 10)</h2>
+          <div id="levels-grid" class="levels-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-close-levels" class="secondary-btn">Back</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
